@@ -1,5 +1,5 @@
-use common::run;
+use common::run_most_common;
 fn main() {
     let s = std::fs::read_to_string("input.txt").unwrap();
-    println!("{}", run(&s))
+    println!("{}", run_most_common(&s))
 }
