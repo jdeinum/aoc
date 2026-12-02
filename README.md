@@ -8,3 +8,7 @@ an attempt to be better!
 # 2025
 
 In France! Doing these on the trains and during downtime :))
+
+# 2026
+
+In Edmonton (and perhaps Poland?:)
