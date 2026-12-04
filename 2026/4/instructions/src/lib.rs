@@ -1,7 +1,36 @@
+/// ASCII only so managing as bytes avoids character boundary issues
 pub fn part1(input: &str) -> u64 {
-    todo!()
+    input.lines().map(|l| min_period(l.as_bytes()) as u64).sum()
 }
 
+/// Shortest instruction list that can reproduce `line`.
+fn min_period(line: &[u8]) -> usize {
+    (1..=line.len())
+        .find(|&p| fits(line, p))
+        .expect("some instruction list should be able to repeat this")
+}
+
+/// Can a pattern of length p reproduce line?
+fn fits(line: &[u8], p: usize) -> bool {
+    let mut pattern = vec![b'?'; p];
+    line.iter().enumerate().all(|(i, &c)| {
+        let slot = &mut pattern[i % p];
+
+        // this position in line is ? or the pattern already contains the correct char
+        if c == b'?' || *slot == c {
+            true
+        }
+        // slot is still ? and the char in the line is not ? , set the character and continue
+        else if *slot == b'?' {
+            *slot = c;
+            true
+        }
+        // a character that does not match
+        else {
+            false
+        }
+    })
+}
 pub fn part2(input: &str) -> u64 {
     todo!()
 }
