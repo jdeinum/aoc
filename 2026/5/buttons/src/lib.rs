@@ -29,18 +29,32 @@ pub fn solve_part1(input: &str) -> u64 {
         .sum()
 }
 
+// rather than stop at 4, we keep iterating until the sets don't change, additionally, we don't
+// append anything to the set that is bigger than 4 digits
 pub fn solve_part2(input: &str) -> u64 {
     let buttons = parse_buttons(input);
     let mut reachable: Vec<HashSet<u64>> = vec![HashSet::from([0])];
 
     // for each of these, take all of the values you could get to in the previous pass, apply any of
     // the buttons, and then add that to the set
-    for i in 1..4 {
+    for i in 1.. {
         let entry: HashSet<u64> = reachable[i - 1]
             .iter()
-            .flat_map(|&element| buttons.iter().map(move |button| button.apply(element)))
+            .flat_map(|&element| {
+                buttons
+                    .iter()
+                    .map(move |button| button.apply(element))
+                    // a little wasteful, a better approach would be in modifying apply, saving
+                    // ourselves the extra allocations and iteration
+                    .filter(|x| x.to_string().len() < 5)
+            })
             .collect();
+
         reachable.push(entry);
+
+        if reachable[i - 1] == reachable[i] {
+            break;
+        }
     }
 
     reachable
