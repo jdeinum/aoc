@@ -17,6 +17,44 @@ pub fn solve_part1(input: &str) -> String {
     password[start..start + length].to_string()
 }
 
+pub fn solve_part2(input: &str) -> String {
+    let (seed, start, length) = parse(input);
+    let start = start as u64 + 100_000_000_000_000;
+
+    (start..start + length as u64)
+        .map(|p| char_at(seed.as_bytes(), p) as char)
+        .collect()
+}
+
+/// Returns the character at absolute position `p` of the generated string,
+/// without building it.
+fn char_at(seed: &[u8], mut p: u64) -> u8 {
+    let l0 = seed.len() as u64;
+
+    while p >= l0 {
+        let q = p - l0;
+
+        // smallest k with k(k+1)/2 > q
+        // binary search: hi = 2^31 gives hi(hi+1)/2 ≈ 2^61, well above any
+        // q we can see, without overflowing u64
+        let (mut lo, mut hi) = (1u64, 1u64 << 31);
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            if mid * (mid + 1) / 2 > q {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        let k = lo;
+
+        let i = q - (k - 1) * k / 2;
+        p = 2 * k - 1 - i;
+    }
+
+    seed[p as usize]
+}
+
 /// Returns (seed, start, length)
 fn parse(input: &str) -> (String, usize, usize) {
     let lines: Vec<&str> = input.split("\n").collect();
@@ -56,5 +94,15 @@ Password length: 8";
 
         let result = solve_part1(input);
         assert_eq!(result, "dceacbed".to_string());
+    }
+
+    #[test]
+    fn part2() {
+        let input: &str = "Seed: abcde
+Password start: 60
+Password length: 8";
+
+        let result = solve_part2(input);
+        assert_eq!(result, "edebcaac".to_string());
     }
 }
